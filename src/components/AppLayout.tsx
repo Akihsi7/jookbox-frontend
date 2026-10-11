@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
-import { AppShell, Box, Group, Text, ActionIcon, rem } from '@mantine/core';
+import { AppShell, Container, Group, Tooltip, ActionIcon } from '@mantine/core';
 import { IconMoonStars, IconSun } from '@tabler/icons-react';
 import { useNavigate } from 'react-router-dom';
 import { useMemo } from 'react';
 import { useMantineColorScheme } from '@mantine/core';
+import Brand from './Brand';
+import RoomHeaderControls from './RoomHeaderControls';
+import { useRoomHeader } from './RoomHeaderContext';
 
 interface AppLayoutProps {
   children: ReactNode;
@@ -12,6 +15,7 @@ interface AppLayoutProps {
 const AppLayout = ({ children }: AppLayoutProps) => {
   const navigate = useNavigate();
   const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+  const { data: roomHeader } = useRoomHeader();
 
   const ToggleIcon = useMemo(
     () => (colorScheme === 'dark' ? IconSun : IconMoonStars),
@@ -19,58 +23,46 @@ const AppLayout = ({ children }: AppLayoutProps) => {
   );
 
   return (
-    <AppShell
-      padding="lg"
-      header={{
-        height: 72,
-      }}
-    >
+    <AppShell padding={0} header={{ height: 68 }}>
       <AppShell.Header
         withBorder
         style={{
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingInline: 'var(--mantine-spacing-xl)',
+          backgroundColor:
+            'color-mix(in srgb, var(--mantine-color-body) 78%, transparent)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
         }}
       >
-        <Group gap="md" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
-          <Box
-            w={rem(44)}
-            h={rem(44)}
-            style={{
-              borderRadius: 'var(--mantine-radius-lg)',
-              background:
-                'linear-gradient(135deg, var(--mantine-color-blue-6), var(--mantine-color-indigo-6))',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              color: 'white',
-            }}
-          >
-            JX
-          </Box>
-          <Box>
-            <Text fw={700} size="lg">
-              jookbox
-            </Text>
-            <Text size="sm" c="dimmed">
-              shared listening rooms
-            </Text>
-          </Box>
-        </Group>
-        <ActionIcon
-          variant="subtle"
-          size="lg"
-          radius="md"
-          aria-label="Toggle color scheme"
-          onClick={() => toggleColorScheme()}
-        >
-          <ToggleIcon size={20} />
-        </ActionIcon>
+        <Container size="xl" w="100%" px="lg">
+          <Group justify="space-between" wrap="nowrap">
+            <Brand onClick={() => navigate('/')} showTagline={!roomHeader} />
+            <Group gap="sm" wrap="nowrap">
+              {roomHeader && <RoomHeaderControls {...roomHeader} />}
+              <Tooltip
+                label={colorScheme === 'dark' ? 'Light mode' : 'Dark mode'}
+                withArrow
+              >
+                <ActionIcon
+                  variant="default"
+                  size="lg"
+                  radius="md"
+                  aria-label="Toggle color scheme"
+                  onClick={() => toggleColorScheme()}
+                >
+                  <ToggleIcon size={18} />
+                </ActionIcon>
+              </Tooltip>
+            </Group>
+          </Group>
+        </Container>
       </AppShell.Header>
-      <AppShell.Main>{children}</AppShell.Main>
+      <AppShell.Main>
+        <Container size="xl" py="xl" px="lg">
+          {children}
+        </Container>
+      </AppShell.Main>
     </AppShell>
   );
 };

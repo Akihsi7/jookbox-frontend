@@ -1,0 +1,110 @@
+:root {
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  /* Dark-first tonal depth: two soft accent glows over a near-black base. */
+  background-color: #08070e;
+  background-image:
+    radial-gradient(
+      1200px 620px at 12% -8%,
+      rgba(118, 66, 233, 0.22),
+      transparent 60%
+    ),
+    radial-gradient(
+      1000px 520px at 100% 0%,
+      rgba(56, 108, 231, 0.16),
+      transparent 55%
+    ),
+    radial-gradient(
+      900px 700px at 50% 120%,
+      rgba(118, 66, 233, 0.1),
+      transparent 60%
+    );
+  background-attachment: fixed;
+}
+
+/* Light scheme: a bright, airy tint instead of the dark glows. */
+html[data-mantine-color-scheme='light'] body {
+  color-scheme: light;
+  background-color: #f6f4ff;
+  background-image:
+    radial-gradient(
+      1100px 600px at 10% -10%,
+      rgba(118, 66, 233, 0.14),
+      transparent 60%
+    ),
+    radial-gradient(
+      1000px 520px at 100% 0%,
+      rgba(56, 108, 231, 0.1),
+      transparent 55%
+    );
+}
+
+/* Now-playing equalizer bars. */
+@keyframes jb-eq {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+/* Live connection dot halo. */
+@keyframes jb-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(64, 192, 128, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(64, 192, 128, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(64, 192, 128, 0);
+  }
+}
+
+.jb-eq-bar {
+  transform-origin: bottom;
+  animation: jb-eq 900ms ease-in-out infinite;
+}
+
+.jb-live-dot {
+  animation: jb-pulse 1.8s ease-out infinite;
+}
+
+/* Row hover affordance for compact list rows. */
+.jb-row {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+.jb-row:hover {
+  transform: translateY(-1px);
+}
+
+.jb-copy-chip {
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
+  cursor: pointer;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jb-eq-bar,
+  .jb-live-dot {
+    animation: none;
+  }
+  .jb-row {
+    transition: none;
+  }
+}

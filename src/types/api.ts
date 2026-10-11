@@ -28,6 +28,7 @@ export interface PlaybackStateResponse {
   positionMs: number;
   playing: boolean;
   lastUpdateTs: string;
+  serverTime: string;
 }
 
 export interface CreateRoomPayload {

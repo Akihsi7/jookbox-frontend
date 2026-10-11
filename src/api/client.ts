@@ -25,6 +25,16 @@ export const roomsApi = {
     client
       .post<MembershipResponse>(`/rooms/${code}/join`, payload)
       .then((res) => res.data),
+  leave: (code: string, token: string) =>
+    client
+      .post(
+        `/rooms/${code}/leave`,
+        {},
+        {
+          headers: authHeaders(token),
+        },
+      )
+      .then((res) => res.data),
 };
 
 export const queueApi = {
@@ -52,7 +62,8 @@ export const playbackApi = {
       .get<PlaybackStateResponse | null>(`/rooms/${code}/playback`, {
         headers: authHeaders(token),
       })
-      .then((res) => res.data),
+      // axios coerces an empty 200 body to '' — normalize falsy to null.
+      .then((res) => (res.data ? res.data : null)),
   play: (code: string, token: string, payload: PlayRequestPayload) =>
     client
       .post(`/rooms/${code}/playback/play`, payload, {
@@ -69,11 +80,33 @@ export const playbackApi = {
         },
       )
       .then((res) => res.data),
-  seek: (code: string, token: string, positionMs: number) =>
+  resume: (code: string, token: string) =>
+    client
+      .post(
+        `/rooms/${code}/playback/resume`,
+        {},
+        {
+          headers: authHeaders(token),
+        },
+      )
+      .then((res) => res.data),
+  seek: (code: string, token: string, positionMs: number, queueItemId: string) =>
     client
       .post(
         `/rooms/${code}/playback/seek`,
-        { positionMs },
+        // queueItemId tells the server which track this position was computed
+        // for; a stale client gets a 409 instead of repositioning the live one.
+        { positionMs, queueItemId },
+        {
+          headers: authHeaders(token),
+        },
+      )
+      .then((res) => res.data),
+  next: (code: string, token: string, currentQueueItemId: string) =>
+    client
+      .post(
+        `/rooms/${code}/playback/next`,
+        { currentQueueItemId },
         {
           headers: authHeaders(token),
         },
